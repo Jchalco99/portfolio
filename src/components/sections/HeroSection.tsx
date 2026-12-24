@@ -111,7 +111,8 @@ export function HeroSection({ locale, dict }: HeroSectionProps) {
 
               <Link
                 href={`/${locale}#projects`}
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-[#334155] bg-surface/75 px-6 text-sm font-medium text-text-primary backdrop-blur-xs transition-[border-color,background-color,transform] duration-150 hover:border-accent-border hover:bg-surface active:scale-[0.98]"
+                data-translucent=""
+                className="inline-flex min-h-[3rem] items-center justify-center gap-2 rounded-full border border-[#334155] bg-surface/75 px-6 text-sm font-medium text-text-primary backdrop-blur-xs transition-[border-color,background-color,transform] duration-100 hover:border-accent-border hover:bg-surface active:scale-[0.97]"
               >
                 <span>{dict.hero.viewProjectsCta}</span>
                 <ArrowRight size={16} weight="bold" aria-hidden="true" />
@@ -122,7 +123,7 @@ export function HeroSection({ locale, dict }: HeroSectionProps) {
               <a
                 href={cvAsset.href}
                 download={cvAsset.downloadName}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-border-subtle bg-surface px-3.5 text-xs font-medium text-text-secondary transition-[border-color,color,background-color] duration-150 hover:border-accent-border hover:bg-elevated hover:text-text-primary"
+                className="inline-flex min-h-[2.75rem] items-center gap-2 rounded-[4px] border border-border-subtle bg-surface px-3.5 text-xs font-medium text-text-secondary transition-[border-color,color,background-color,transform] duration-100 hover:border-accent-border hover:bg-elevated hover:text-text-primary active:scale-[0.97]"
               >
                 <DownloadSimple size={16} aria-hidden="true" />
                 <span>{dict.hero.downloadCvCta}</span>
@@ -133,7 +134,7 @@ export function HeroSection({ locale, dict }: HeroSectionProps) {
                   href={github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-border-subtle bg-surface px-3.5 text-xs font-medium text-text-secondary transition-[border-color,color,background-color] duration-150 hover:border-accent-border hover:bg-elevated hover:text-text-primary"
+                  className="inline-flex min-h-[2.75rem] items-center gap-2 rounded-[4px] border border-border-subtle bg-surface px-3.5 text-xs font-medium text-text-secondary transition-[border-color,color,background-color,transform] duration-100 hover:border-accent-border hover:bg-elevated hover:text-text-primary active:scale-[0.97]"
                 >
                   <GithubLogo size={16} aria-hidden="true" />
                   <span>GitHub</span>
@@ -145,7 +146,7 @@ export function HeroSection({ locale, dict }: HeroSectionProps) {
                   href={linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-border-subtle bg-surface px-3.5 text-xs font-medium text-text-secondary transition-[border-color,color,background-color] duration-150 hover:border-accent-border hover:bg-elevated hover:text-text-primary"
+                  className="inline-flex min-h-[2.75rem] items-center gap-2 rounded-[4px] border border-border-subtle bg-surface px-3.5 text-xs font-medium text-text-secondary transition-[border-color,color,background-color,transform] duration-100 hover:border-accent-border hover:bg-elevated hover:text-text-primary active:scale-[0.97]"
                 >
                   <LinkedinLogo size={16} aria-hidden="true" />
                   <span>LinkedIn</span>
@@ -155,7 +156,7 @@ export function HeroSection({ locale, dict }: HeroSectionProps) {
               {PROFILE.email && (
                 <a
                   href={`mailto:${PROFILE.email}`}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-border-subtle bg-surface px-3.5 text-xs font-medium text-text-secondary transition-[border-color,color,background-color] duration-150 hover:border-accent-border hover:bg-elevated hover:text-text-primary"
+                  className="inline-flex min-h-[2.75rem] items-center gap-2 rounded-[4px] border border-border-subtle bg-surface px-3.5 text-xs font-medium text-text-secondary transition-[border-color,color,background-color,transform] duration-100 hover:border-accent-border hover:bg-elevated hover:text-text-primary active:scale-[0.97]"
                 >
                   <EnvelopeSimple size={16} aria-hidden="true" />
                   <span>{PROFILE.email}</span>

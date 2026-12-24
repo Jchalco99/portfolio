@@ -413,10 +413,10 @@ function StackCategoryCard({
         />
         <h3
           className={cn(
-            "font-display font-bold uppercase tracking-wider",
+            "font-display font-bold uppercase",
             category.featured
-              ? "text-xl text-[#F8FAFC] sm:text-2xl"
-              : "text-base text-[#94A3B8] sm:text-lg"
+              ? "text-xl tracking-[0.01em] text-[#F8FAFC] sm:text-2xl"
+              : "text-base tracking-wide text-[#94A3B8] sm:text-lg"
           )}
         >
           {category.title[locale]}
@@ -523,7 +523,7 @@ export function StackSection({ locale, dict }: StackSectionProps) {
           <span aria-hidden="true" className="h-5 w-1 shrink-0 bg-[#22D3EE]" />
           <h2
             id="stack-heading"
-            className="font-display text-2xl font-bold uppercase tracking-wider text-text-primary sm:text-3xl"
+            className="font-display text-2xl font-bold uppercase tracking-[0.01em] text-text-primary sm:text-3xl"
           >
             {dict.stack.title}
           </h2>

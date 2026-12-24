@@ -72,6 +72,7 @@ export function HeroBackground() {
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let reduceMotion = motionQuery.matches;
+    let isVisible = true;
     let rafId = 0;
     let width = 0;
     let height = 0;
@@ -208,13 +209,13 @@ export function HeroBackground() {
 
       if (reduceMotion) {
         drawFrame(false);
-      } else {
+      } else if (isVisible) {
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
     const handlePointerMove = (event: PointerEvent) => {
-      if (reduceMotion) {
+      if (reduceMotion || !isVisible) {
         return;
       }
 
@@ -250,6 +251,22 @@ export function HeroBackground() {
     syncCanvasSize();
     startOrRenderStatic();
 
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        const nextVisible = Boolean(entry?.isIntersecting);
+        if (nextVisible === isVisible) {
+          return;
+        }
+        isVisible = nextVisible;
+        if (!isVisible) {
+          pointer.active = false;
+        }
+        startOrRenderStatic();
+      },
+      { threshold: 0 }
+    );
+    visibilityObserver.observe(container);
+
     window.addEventListener("resize", handleResize);
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     document.addEventListener("mouseleave", handlePointerLeave);
@@ -257,6 +274,7 @@ export function HeroBackground() {
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      visibilityObserver.disconnect();
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("pointermove", handlePointerMove);
       document.removeEventListener("mouseleave", handlePointerLeave);

@@ -233,7 +233,7 @@ export function ProjectCard({
             )}
           </div>
 
-          <h3 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F8FAFC] sm:text-3xl">
+          <h3 className="font-display text-2xl font-bold uppercase tracking-[0.01em] text-[#F8FAFC] sm:text-3xl">
             <Link
               href={`/${locale}/projects/${project.slug}`}
               className="inline-block rounded-[4px] transition-colors duration-150 hover:text-[#22D3EE]"
@@ -297,7 +297,7 @@ export function ProjectCard({
 
             <Link
               href={`/${locale}/projects/${project.slug}`}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-accent transition-colors duration-150 hover:text-[#22D3EE]"
+              className="inline-flex min-h-[2.75rem] items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-accent transition-[color,transform] duration-100 hover:text-[#22D3EE] active:scale-[0.97]"
             >
               <span>{copy.viewCaseStudy}</span>
               <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
