@@ -70,7 +70,7 @@ export function LanguageSwitcher({
               aria-current={isActive ? "page" : undefined}
               onClick={() => writeLocaleCookie(locale)}
               className={cn(
-                "relative inline-flex min-h-[34px] min-w-[38px] items-center justify-center rounded-full px-3 font-mono text-xs tracking-wider uppercase transition-colors duration-150",
+                "relative inline-flex min-h-[2.125rem] min-w-[2.375rem] items-center justify-center rounded-full px-3 font-mono text-xs tracking-wider uppercase transition-[color,transform] duration-100 active:scale-[0.96]",
                 isActive
                   ? "font-bold text-accent-fg"
                   : "font-medium text-text-muted hover:text-text-primary"
