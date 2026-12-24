@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
   DownloadSimple,
@@ -6,11 +9,13 @@ import {
   GithubLogo,
   LinkedinLogo,
   MapPin,
-} from "@phosphor-icons/react/ssr";
+  PaperPlaneTilt,
+} from "@phosphor-icons/react";
 import { PROFILE } from "@/content/profile";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
 import { getCvAsset } from "@/lib/cv";
+import { EASE_PRECISE } from "@/lib/motion";
 import { HeroBackground } from "./HeroBackground";
 
 interface HeroSectionProps {
@@ -26,9 +31,9 @@ const HERO_TECH_BADGES = ["C#", "JavaScript", "TypeScript", "React"] as const;
  * with subtle geometric SVG linework.
  */
 export function HeroSection({ locale, dict }: HeroSectionProps) {
+  const shouldReduceMotion = Boolean(useReducedMotion());
   const cvAsset = getCvAsset(locale);
   const { github, linkedin } = PROFILE.links;
-  const hasDirectLinks = Boolean(github || linkedin || PROFILE.email);
 
   return (
     <section
@@ -39,7 +44,16 @@ export function HeroSection({ locale, dict }: HeroSectionProps) {
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 pt-12 pb-14 sm:px-6 md:pt-16 md:pb-16 lg:px-8 lg:pt-20 lg:pb-20">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="space-y-6 lg:col-span-6">
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={
+              shouldReduceMotion
+                ? { duration: 0 }
+                : { duration: 0.4, ease: EASE_PRECISE }
+            }
+            className="space-y-6 lg:col-span-6"
+          >
             <div className="flex flex-wrap items-center gap-3">
               <span className="inline-flex items-center rounded-[4px] bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent-fg">
                 {dict.hero.greetingBadge}
@@ -53,20 +67,22 @@ export function HeroSection({ locale, dict }: HeroSectionProps) {
               )}
             </div>
 
-            <h1
-              id="hero-heading"
-              className="font-display text-5xl font-bold uppercase leading-[0.95] tracking-tight text-text-primary sm:text-6xl lg:text-7xl"
-            >
-              {PROFILE.name}
-            </h1>
-
             <div className="space-y-3">
-              <p className="text-lg font-semibold tracking-tight text-text-primary sm:text-xl">
-                {PROFILE.role[locale]}
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent sm:text-sm">
+                {PROFILE.name} · {PROFILE.role[locale]}
               </p>
 
+              <h1
+                id="hero-heading"
+                className="font-display text-3xl font-bold uppercase leading-[1.06] tracking-tight text-text-primary sm:text-4xl lg:text-[44px]"
+              >
+                {dict.hero.headline}
+              </h1>
+            </div>
+
+            <div className="space-y-3">
               <p className="max-w-[54ch] text-base leading-relaxed text-text-secondary sm:text-[17px]">
-                {dict.hero.rolePrefix}. {dict.hero.subheadline}
+                {dict.hero.subheadline}
               </p>
 
               <ul
@@ -85,14 +101,13 @@ export function HeroSection({ locale, dict }: HeroSectionProps) {
             </div>
 
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <a
-                href={cvAsset.href}
-                download={cvAsset.downloadName}
+              <Link
+                href={`/${locale}#contact`}
                 className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-accent px-6 text-sm font-bold text-accent-fg shadow-[0_4px_20px_-4px_rgba(6,182,212,0.45)] transition-[background-color,transform,box-shadow] duration-150 hover:bg-accent-hover active:scale-[0.98]"
               >
-                <DownloadSimple size={17} weight="bold" aria-hidden="true" />
-                <span>{dict.hero.downloadCvCta}</span>
-              </a>
+                <PaperPlaneTilt size={17} weight="bold" aria-hidden="true" />
+                <span>{dict.hero.primaryCta}</span>
+              </Link>
 
               <Link
                 href={`/${locale}#projects`}
@@ -103,46 +118,62 @@ export function HeroSection({ locale, dict }: HeroSectionProps) {
               </Link>
             </div>
 
-            {hasDirectLinks && (
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                {github && (
-                  <a
-                    href={github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-border-subtle bg-surface px-3.5 text-xs font-medium text-text-secondary transition-[border-color,color,background-color] duration-150 hover:border-accent-border hover:bg-elevated hover:text-text-primary"
-                  >
-                    <GithubLogo size={16} aria-hidden="true" />
-                    <span>GitHub</span>
-                  </a>
-                )}
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <a
+                href={cvAsset.href}
+                download={cvAsset.downloadName}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-border-subtle bg-surface px-3.5 text-xs font-medium text-text-secondary transition-[border-color,color,background-color] duration-150 hover:border-accent-border hover:bg-elevated hover:text-text-primary"
+              >
+                <DownloadSimple size={16} aria-hidden="true" />
+                <span>{dict.hero.downloadCvCta}</span>
+              </a>
 
-                {linkedin && (
-                  <a
-                    href={linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-border-subtle bg-surface px-3.5 text-xs font-medium text-text-secondary transition-[border-color,color,background-color] duration-150 hover:border-accent-border hover:bg-elevated hover:text-text-primary"
-                  >
-                    <LinkedinLogo size={16} aria-hidden="true" />
-                    <span>LinkedIn</span>
-                  </a>
-                )}
+              {github && (
+                <a
+                  href={github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-border-subtle bg-surface px-3.5 text-xs font-medium text-text-secondary transition-[border-color,color,background-color] duration-150 hover:border-accent-border hover:bg-elevated hover:text-text-primary"
+                >
+                  <GithubLogo size={16} aria-hidden="true" />
+                  <span>GitHub</span>
+                </a>
+              )}
 
-                {PROFILE.email && (
-                  <a
-                    href={`mailto:${PROFILE.email}`}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-border-subtle bg-surface px-3.5 text-xs font-medium text-text-secondary transition-[border-color,color,background-color] duration-150 hover:border-accent-border hover:bg-elevated hover:text-text-primary"
-                  >
-                    <EnvelopeSimple size={16} aria-hidden="true" />
-                    <span>{PROFILE.email}</span>
-                  </a>
-                )}
-              </div>
-            )}
-          </div>
+              {linkedin && (
+                <a
+                  href={linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-border-subtle bg-surface px-3.5 text-xs font-medium text-text-secondary transition-[border-color,color,background-color] duration-150 hover:border-accent-border hover:bg-elevated hover:text-text-primary"
+                >
+                  <LinkedinLogo size={16} aria-hidden="true" />
+                  <span>LinkedIn</span>
+                </a>
+              )}
 
-          <div className="lg:col-span-6">
+              {PROFILE.email && (
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-border-subtle bg-surface px-3.5 text-xs font-medium text-text-secondary transition-[border-color,color,background-color] duration-150 hover:border-accent-border hover:bg-elevated hover:text-text-primary"
+                >
+                  <EnvelopeSimple size={16} aria-hidden="true" />
+                  <span>{PROFILE.email}</span>
+                </a>
+              )}
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={
+              shouldReduceMotion
+                ? { duration: 0 }
+                : { duration: 0.45, delay: 0.08, ease: EASE_PRECISE }
+            }
+            className="lg:col-span-6"
+          >
             <div className="relative mx-auto w-full max-w-[420px] lg:ml-auto lg:mr-0 lg:max-w-[460px]">
               {/* Subtle architectural mesh lines extending outside the frame */}
               <svg
@@ -319,7 +350,7 @@ export function HeroSection({ locale, dict }: HeroSectionProps) {
                 />
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>
