@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { Oswald, Plus_Jakarta_Sans, IBM_Plex_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { MotionProvider } from "@/components/providers/MotionProvider";
-import { IntroLoader } from "@/components/layout/IntroLoader";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { PROFILE } from "@/content/profile";
 import { isLocale, LOCALES } from "@/i18n/config";
@@ -89,7 +88,6 @@ export default async function LocaleRootLayout({
     >
       <body className="min-h-screen bg-canvas text-text-primary antialiased selection:bg-accent selection:text-accent-fg">
         <MotionProvider>
-          <IntroLoader />
           <div id="top" className="flex min-h-screen flex-col">
             <SiteHeader
               locale={locale}
