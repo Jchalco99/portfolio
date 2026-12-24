@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ComponentType, type KeyboardEvent } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowsLeftRight,
   Browsers,
@@ -12,7 +12,7 @@ import {
 } from "@phosphor-icons/react";
 import type { Dictionary } from "@/i18n/types";
 import { cn } from "@/lib/cn";
-import { EASE_PRECISE, SPRING_SNAPPY } from "@/lib/motion";
+import { SPRING_SNAPPY } from "@/lib/motion";
 
 type LayerId = keyof Dictionary["hero"]["layers"];
 type LayerAccent = "frontend" | "bridge" | "backend";
@@ -94,6 +94,8 @@ interface ArchitectureMapProps {
 export function ArchitectureMap({ hero }: ArchitectureMapProps) {
   const [activeLayer, setActiveLayer] = useState<LayerId>("ui");
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const shouldReduceMotion = Boolean(useReducedMotion());
+  const springTransition = shouldReduceMotion ? { duration: 0 } : SPRING_SNAPPY;
 
   const activeIndex = LAYER_ORDER.findIndex((layer) => layer.id === activeLayer);
   const activeMeta = LAYER_ORDER[activeIndex] ?? LAYER_ORDER[0];
@@ -184,7 +186,7 @@ export function ArchitectureMap({ hero }: ArchitectureMapProps) {
                 onClick={() => setActiveLayer(layer.id)}
                 onKeyDown={(event) => handleTabKeyDown(event, index)}
                 className={cn(
-                  "relative w-full min-h-[58px] rounded-[8px] border px-3.5 py-3 text-left transition-[background-color,border-color] duration-150",
+                  "relative w-full min-h-[3.625rem] rounded-[8px] border px-3.5 py-3 text-left transition-[background-color,border-color,transform] duration-100 active:scale-[0.985]",
                   isActive
                     ? "border-transparent bg-transparent"
                     : "border-border-subtle bg-inset/75 hover:border-border-strong hover:bg-elevated/60"
@@ -193,7 +195,7 @@ export function ArchitectureMap({ hero }: ArchitectureMapProps) {
                 {isActive && (
                   <motion.span
                     layoutId="hero-active-layer"
-                    transition={SPRING_SNAPPY}
+                    transition={springTransition}
                     aria-hidden="true"
                     className={cn(
                       "absolute inset-0 rounded-[8px] border bg-elevated",
@@ -285,15 +287,15 @@ export function ArchitectureMap({ hero }: ArchitectureMapProps) {
         id={`arch-panel-${activeLayer}`}
         aria-labelledby={`arch-tab-${activeLayer}`}
         tabIndex={0}
-        className="surface-inset mt-5 min-h-[196px] p-4 sm:p-5"
+        className="surface-inset relative mt-5 min-h-[12.25rem] overflow-hidden p-4 sm:p-5"
       >
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={activeLayer}
-            initial={{ opacity: 0, y: 6 }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.18, ease: EASE_PRECISE }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={springTransition}
           >
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">

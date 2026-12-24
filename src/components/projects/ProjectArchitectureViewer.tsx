@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ComponentType, type KeyboardEvent } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowsLeftRight,
   Browsers,
@@ -17,7 +17,7 @@ import type {
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
 import { cn } from "@/lib/cn";
-import { EASE_PRECISE } from "@/lib/motion";
+import { SPRING_SNAPPY } from "@/lib/motion";
 
 interface LayerPresentation {
   Icon: ComponentType<IconProps>;
@@ -83,6 +83,8 @@ export function ProjectArchitectureViewer({
     nodes[0]?.id ?? ""
   );
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const shouldReduceMotion = Boolean(useReducedMotion());
+  const springTransition = shouldReduceMotion ? { duration: 0 } : SPRING_SNAPPY;
 
   const activeIndex = Math.max(
     0,
@@ -176,13 +178,24 @@ export function ProjectArchitectureViewer({
                     onClick={() => setSelectedNodeId(node.id)}
                     onKeyDown={(event) => handleNodeKeyDown(event, index)}
                     className={cn(
-                      "flex min-h-[54px] w-full items-center justify-between gap-3 rounded-[8px] border px-3.5 py-2.5 text-left transition-[background-color,border-color] duration-150",
+                      "relative flex min-h-[3.375rem] w-full items-center justify-between gap-3 rounded-[8px] border px-3.5 py-2.5 text-left transition-[background-color,border-color,transform] duration-100 active:scale-[0.985]",
                       isSelected
-                        ? presentation.activeBorderClass
+                        ? "border-transparent bg-transparent"
                         : "border-border-subtle bg-inset hover:border-border-strong hover:bg-elevated/60"
                     )}
                   >
-                    <span className="flex min-w-0 items-center gap-2.5">
+                    {isSelected && (
+                      <motion.span
+                        layoutId="project-arch-active-node"
+                        transition={springTransition}
+                        aria-hidden="true"
+                        className={cn(
+                          "absolute inset-0 rounded-[8px] border",
+                          presentation.activeBorderClass
+                        )}
+                      />
+                    )}
+                    <span className="relative z-10 flex min-w-0 items-center gap-2.5">
                       <Icon
                         size={17}
                         weight={isSelected ? "fill" : "regular"}
@@ -206,7 +219,7 @@ export function ProjectArchitectureViewer({
                       </span>
                     </span>
 
-                    <span className="shrink-0 font-mono text-xs text-text-muted">
+                    <span className="relative z-10 shrink-0 font-mono text-xs text-text-muted">
                       {node.technology}
                     </span>
                   </button>
@@ -219,15 +232,15 @@ export function ProjectArchitectureViewer({
               id={`case-arch-panel-${activeNode.id}`}
               aria-labelledby={`case-arch-tab-${activeNode.id}`}
               tabIndex={0}
-              className="surface-inset min-h-[156px] p-4 sm:p-5 lg:col-span-6"
+              className="surface-inset relative min-h-[9.75rem] overflow-hidden p-4 sm:p-5 lg:col-span-6"
             >
-              <AnimatePresence mode="wait">
+              <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div
                   key={activeNode.id}
-                  initial={{ opacity: 0, y: 6 }}
+                  initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.18, ease: EASE_PRECISE }}
+                  exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                  transition={springTransition}
                   className="space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">

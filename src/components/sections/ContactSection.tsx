@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowUpRight,
   Check,
@@ -26,7 +26,7 @@ import {
   type ContactFieldName,
 } from "@/lib/contact-schema";
 import { getCvAsset } from "@/lib/cv";
-import { EASE_PRECISE } from "@/lib/motion";
+import { EASE_PRECISE, SPRING_FLUID, SPRING_SNAPPY } from "@/lib/motion";
 
 interface ContactSectionProps {
   locale: Locale;
@@ -205,6 +205,29 @@ export function ContactSection({ locale, dict }: ContactSectionProps) {
     }
   };
 
+  const validateSingleField = (field: ContactFieldName, nextValue: string) => {
+    const result = contactPayloadSchema.shape[field].safeParse(nextValue);
+    if (!result.success) {
+      const code = result.error.issues[0]?.message ?? "";
+      const validationDict = dict.contact.validation;
+      const message = Object.prototype.hasOwnProperty.call(validationDict, code)
+        ? validationDict[code as keyof typeof validationDict]
+        : dict.contact.api.validationFailed;
+
+      setFieldErrors((prev) => ({ ...prev, [field]: message }));
+      return;
+    }
+
+    setFieldErrors((prev) => {
+      if (!prev[field]) {
+        return prev;
+      }
+      const updated = { ...prev };
+      delete updated[field];
+      return updated;
+    });
+  };
+
   const handleCopyEmail = async () => {
     if (!PROFILE.email) {
       return;
@@ -320,7 +343,7 @@ export function ContactSection({ locale, dict }: ContactSectionProps) {
           <span aria-hidden="true" className="h-5 w-1 shrink-0 bg-[#22D3EE]" />
           <h2
             id="contact-heading"
-            className="font-display text-2xl font-bold uppercase tracking-wider text-text-primary sm:text-3xl"
+            className="font-display text-2xl font-bold uppercase tracking-[0.01em] text-text-primary sm:text-3xl"
           >
             {dict.contact.title}
           </h2>
@@ -354,287 +377,328 @@ export function ContactSection({ locale, dict }: ContactSectionProps) {
                 <p className="text-xs text-[#94A3B8]">{dict.contact.subtitle}</p>
               </div>
 
-              {status === "success" ? (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className="mt-6 space-y-5 rounded-[4px] border border-accent/40 bg-[#08090B] p-6"
-                >
-                  <div className="flex items-start gap-3">
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/15 text-[#22D3EE]">
-                      <Check size={18} weight="bold" aria-hidden="true" />
-                    </span>
-                    <div className="space-y-1">
-                      <p className="font-display text-lg font-bold uppercase tracking-wide text-[#F8FAFC]">
-                        {dict.contact.form.title}
-                      </p>
-                      <p className="text-sm leading-relaxed text-[#CBD5E1]">
-                        {serverMessage}
-                      </p>
-                    </div>
-                  </div>
+              <div className="relative">
+                <AnimatePresence mode="popLayout" initial={false}>
+                  {status === "success" ? (
+                    <motion.div
+                      key="contact-success"
+                      initial={
+                        shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }
+                      }
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={
+                        shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }
+                      }
+                      transition={
+                        shouldReduceMotion ? { duration: 0 } : SPRING_FLUID
+                      }
+                      role="status"
+                      aria-live="polite"
+                      className="mt-6 space-y-5 rounded-[4px] border border-accent/40 bg-[#08090B] p-6"
+                    >
+                      <div className="flex items-start gap-3">
+                        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/15 text-[#22D3EE]">
+                          <Check size={18} weight="bold" aria-hidden="true" />
+                        </span>
+                        <div className="space-y-1">
+                          <p className="font-display text-lg font-bold uppercase tracking-wide text-[#F8FAFC]">
+                            {dict.contact.form.title}
+                          </p>
+                          <p className="text-sm leading-relaxed text-[#CBD5E1]">
+                            {serverMessage}
+                          </p>
+                        </div>
+                      </div>
 
-                  <div className="flex flex-wrap items-center gap-3">
-                    {draftLinks && (
-                      <>
-                        <a
-                          href={draftLinks.gmailUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-accent px-5 text-xs font-bold tracking-wide text-accent-fg shadow-[0_4px_16px_-4px_rgba(6,182,212,0.45)] transition-colors duration-150 hover:bg-accent-hover"
+                      <div className="flex flex-wrap items-center gap-3">
+                        {draftLinks && (
+                          <>
+                            <a
+                              href={draftLinks.gmailUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex min-h-[2.625rem] items-center gap-2 rounded-full bg-accent px-5 text-xs font-bold tracking-wide text-accent-fg shadow-[0_4px_16px_-4px_rgba(6,182,212,0.45)] transition-[background-color,transform] duration-100 hover:bg-accent-hover active:scale-[0.96]"
+                            >
+                              <EnvelopeSimple
+                                size={15}
+                                weight="bold"
+                                aria-hidden="true"
+                              />
+                              <span>
+                                {locale === "es"
+                                  ? "Abrir borrador en Gmail"
+                                  : "Open draft in Gmail"}
+                              </span>
+                              <ArrowUpRight
+                                size={13}
+                                weight="bold"
+                                aria-hidden="true"
+                              />
+                            </a>
+
+                            <a
+                              href={draftLinks.mailtoUrl}
+                              className="inline-flex min-h-[2.625rem] items-center gap-2 rounded-full border border-[#334155] bg-[#0E1116] px-4 text-xs font-medium text-[#CBD5E1] transition-[border-color,color,transform] duration-100 hover:border-accent hover:text-[#F8FAFC] active:scale-[0.96]"
+                            >
+                              <span>
+                                {locale === "es" ? "App de correo" : "Email app"}
+                              </span>
+                            </a>
+                          </>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={handleReset}
+                          className="inline-flex min-h-[2.625rem] items-center gap-2 rounded-full border border-[#334155] bg-[#0E1116] px-5 text-xs font-semibold text-[#F8FAFC] transition-[border-color,color,transform] duration-100 hover:border-accent hover:text-[#22D3EE] active:scale-[0.96]"
                         >
-                          <EnvelopeSimple
+                          <span>{dict.contact.form.resetAction}</span>
+                        </button>
+                      </div>
+                    </motion.div>
+                  ) : (
+                    <motion.form
+                      key="contact-form"
+                      initial={
+                        shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }
+                      }
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={
+                        shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }
+                      }
+                      transition={
+                        shouldReduceMotion ? { duration: 0 } : SPRING_FLUID
+                      }
+                      onSubmit={handleSubmit}
+                      noValidate
+                      className="mt-5 space-y-4"
+                    >
+                      {/* Honeypot field for bot filtering */}
+                      <div aria-hidden="true" className="sr-only">
+                        <label htmlFor="contact-website">Website</label>
+                        <input
+                          id="contact-website"
+                          name="website"
+                          type="text"
+                          tabIndex={-1}
+                          autoComplete="off"
+                          value={values.website}
+                          onChange={(event) =>
+                            handleFieldChange("website", event.target.value)
+                          }
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="space-y-1.5">
+                          <label
+                            htmlFor="contact-name"
+                            className="block font-mono text-xs font-medium text-[#CBD5E1]"
+                          >
+                            {dict.contact.form.nameLabel}
+                          </label>
+                          <input
+                            id="contact-name"
+                            name="name"
+                            type="text"
+                            autoComplete="name"
+                            required
+                            disabled={status === "submitting"}
+                            aria-invalid={Boolean(fieldErrors.name)}
+                            aria-describedby={
+                              fieldErrors.name ? "contact-name-error" : undefined
+                            }
+                            placeholder={dict.contact.form.namePlaceholder}
+                            value={values.name}
+                            onChange={(event) =>
+                              handleFieldChange("name", event.target.value)
+                            }
+                            onBlur={(event) =>
+                              validateSingleField("name", event.target.value)
+                            }
+                            className={inputClassName("name")}
+                          />
+                          {fieldErrors.name && (
+                            <p
+                              id="contact-name-error"
+                              role="alert"
+                              className="text-xs text-danger"
+                            >
+                              {fieldErrors.name}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label
+                            htmlFor="contact-email"
+                            className="block font-mono text-xs font-medium text-[#CBD5E1]"
+                          >
+                            {dict.contact.form.emailLabel}
+                          </label>
+                          <input
+                            id="contact-email"
+                            name="email"
+                            type="email"
+                            autoComplete="email"
+                            required
+                            disabled={status === "submitting"}
+                            aria-invalid={Boolean(fieldErrors.email)}
+                            aria-describedby={
+                              fieldErrors.email ? "contact-email-error" : undefined
+                            }
+                            placeholder={dict.contact.form.emailPlaceholder}
+                            value={values.email}
+                            onChange={(event) =>
+                              handleFieldChange("email", event.target.value)
+                            }
+                            onBlur={(event) =>
+                              validateSingleField("email", event.target.value)
+                            }
+                            className={inputClassName("email")}
+                          />
+                          {fieldErrors.email && (
+                            <p
+                              id="contact-email-error"
+                              role="alert"
+                              className="text-xs text-danger"
+                            >
+                              {fieldErrors.email}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="contact-subject"
+                          className="block font-mono text-xs font-medium text-[#CBD5E1]"
+                        >
+                          {dict.contact.form.subjectLabel}
+                        </label>
+                        <input
+                          id="contact-subject"
+                          name="subject"
+                          type="text"
+                          required
+                          disabled={status === "submitting"}
+                          aria-invalid={Boolean(fieldErrors.subject)}
+                          aria-describedby={
+                            fieldErrors.subject ? "contact-subject-error" : undefined
+                          }
+                          placeholder={dict.contact.form.subjectPlaceholder}
+                          value={values.subject}
+                          onChange={(event) =>
+                            handleFieldChange("subject", event.target.value)
+                          }
+                          onBlur={(event) =>
+                            validateSingleField("subject", event.target.value)
+                          }
+                          className={inputClassName("subject")}
+                        />
+                        {fieldErrors.subject && (
+                          <p
+                            id="contact-subject-error"
+                            role="alert"
+                            className="text-xs text-danger"
+                          >
+                            {fieldErrors.subject}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="contact-message"
+                          className="block font-mono text-xs font-medium text-[#CBD5E1]"
+                        >
+                          {dict.contact.form.messageLabel}
+                        </label>
+                        <textarea
+                          id="contact-message"
+                          name="message"
+                          rows={5}
+                          required
+                          disabled={status === "submitting"}
+                          aria-invalid={Boolean(fieldErrors.message)}
+                          aria-describedby={
+                            fieldErrors.message ? "contact-message-error" : undefined
+                          }
+                          placeholder={dict.contact.form.messagePlaceholder}
+                          value={values.message}
+                          onChange={(event) =>
+                            handleFieldChange("message", event.target.value)
+                          }
+                          onBlur={(event) =>
+                            validateSingleField("message", event.target.value)
+                          }
+                          className={cn(inputClassName("message"), "resize-y")}
+                        />
+                        {fieldErrors.message && (
+                          <p
+                            id="contact-message-error"
+                            role="alert"
+                            className="text-xs text-danger"
+                          >
+                            {fieldErrors.message}
+                          </p>
+                        )}
+                      </div>
+
+                      {status === "error" && serverMessage && (
+                        <div
+                          role="alert"
+                          className="flex items-start gap-2.5 rounded-[4px] border border-danger/40 bg-danger/10 px-3.5 py-2.5 text-xs text-danger"
+                        >
+                          <WarningCircle
+                            size={16}
+                            weight="bold"
+                            className="mt-0.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>{serverMessage}</span>
+                        </div>
+                      )}
+
+                      <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="max-w-[46ch] text-[11px] leading-relaxed text-[#94A3B8]">
+                          {dict.contact.form.simulationNote}
+                        </p>
+
+                        <motion.button
+                          type="submit"
+                          disabled={status === "submitting"}
+                          whileHover={
+                            shouldReduceMotion || status === "submitting"
+                              ? undefined
+                              : { scale: 1.02 }
+                          }
+                          whileTap={
+                            shouldReduceMotion || status === "submitting"
+                              ? undefined
+                              : { scale: 0.97 }
+                          }
+                          transition={
+                            shouldReduceMotion ? { duration: 0 } : SPRING_SNAPPY
+                          }
+                          className="inline-flex min-h-[2.875rem] shrink-0 items-center justify-center gap-2 rounded-full bg-accent px-6 text-xs font-bold tracking-wide text-accent-fg shadow-[0_4px_18px_-4px_rgba(6,182,212,0.45)] transition-colors duration-150 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-65"
+                        >
+                          <PaperPlaneTilt
                             size={15}
                             weight="bold"
                             aria-hidden="true"
                           />
                           <span>
-                            {locale === "es"
-                              ? "Abrir borrador en Gmail"
-                              : "Open draft in Gmail"}
+                            {status === "submitting"
+                              ? dict.contact.form.submitPending
+                              : dict.contact.form.submitIdle}
                           </span>
-                          <ArrowUpRight
-                            size={13}
-                            weight="bold"
-                            aria-hidden="true"
-                          />
-                        </a>
-
-                        <a
-                          href={draftLinks.mailtoUrl}
-                          className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#334155] bg-[#0E1116] px-4 text-xs font-medium text-[#CBD5E1] transition-colors duration-150 hover:border-accent hover:text-[#F8FAFC]"
-                        >
-                          <span>
-                            {locale === "es" ? "App de correo" : "Email app"}
-                          </span>
-                        </a>
-                      </>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={handleReset}
-                      className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#334155] bg-[#0E1116] px-5 text-xs font-semibold text-[#F8FAFC] transition-colors duration-150 hover:border-accent hover:text-[#22D3EE]"
-                    >
-                      <span>{dict.contact.form.resetAction}</span>
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <form
-                  onSubmit={handleSubmit}
-                  noValidate
-                  className="mt-5 space-y-4"
-                >
-                  {/* Honeypot field for bot filtering */}
-                  <div aria-hidden="true" className="sr-only">
-                    <label htmlFor="contact-website">Website</label>
-                    <input
-                      id="contact-website"
-                      name="website"
-                      type="text"
-                      tabIndex={-1}
-                      autoComplete="off"
-                      value={values.website}
-                      onChange={(event) =>
-                        handleFieldChange("website", event.target.value)
-                      }
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div className="space-y-1.5">
-                      <label
-                        htmlFor="contact-name"
-                        className="block font-mono text-xs font-medium text-[#CBD5E1]"
-                      >
-                        {dict.contact.form.nameLabel}
-                      </label>
-                      <input
-                        id="contact-name"
-                        name="name"
-                        type="text"
-                        autoComplete="name"
-                        required
-                        disabled={status === "submitting"}
-                        aria-invalid={Boolean(fieldErrors.name)}
-                        aria-describedby={
-                          fieldErrors.name ? "contact-name-error" : undefined
-                        }
-                        placeholder={dict.contact.form.namePlaceholder}
-                        value={values.name}
-                        onChange={(event) =>
-                          handleFieldChange("name", event.target.value)
-                        }
-                        className={inputClassName("name")}
-                      />
-                      {fieldErrors.name && (
-                        <p
-                          id="contact-name-error"
-                          role="alert"
-                          className="text-xs text-danger"
-                        >
-                          {fieldErrors.name}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label
-                        htmlFor="contact-email"
-                        className="block font-mono text-xs font-medium text-[#CBD5E1]"
-                      >
-                        {dict.contact.form.emailLabel}
-                      </label>
-                      <input
-                        id="contact-email"
-                        name="email"
-                        type="email"
-                        autoComplete="email"
-                        required
-                        disabled={status === "submitting"}
-                        aria-invalid={Boolean(fieldErrors.email)}
-                        aria-describedby={
-                          fieldErrors.email ? "contact-email-error" : undefined
-                        }
-                        placeholder={dict.contact.form.emailPlaceholder}
-                        value={values.email}
-                        onChange={(event) =>
-                          handleFieldChange("email", event.target.value)
-                        }
-                        className={inputClassName("email")}
-                      />
-                      {fieldErrors.email && (
-                        <p
-                          id="contact-email-error"
-                          role="alert"
-                          className="text-xs text-danger"
-                        >
-                          {fieldErrors.email}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="contact-subject"
-                      className="block font-mono text-xs font-medium text-[#CBD5E1]"
-                    >
-                      {dict.contact.form.subjectLabel}
-                    </label>
-                    <input
-                      id="contact-subject"
-                      name="subject"
-                      type="text"
-                      required
-                      disabled={status === "submitting"}
-                      aria-invalid={Boolean(fieldErrors.subject)}
-                      aria-describedby={
-                        fieldErrors.subject ? "contact-subject-error" : undefined
-                      }
-                      placeholder={dict.contact.form.subjectPlaceholder}
-                      value={values.subject}
-                      onChange={(event) =>
-                        handleFieldChange("subject", event.target.value)
-                      }
-                      className={inputClassName("subject")}
-                    />
-                    {fieldErrors.subject && (
-                      <p
-                        id="contact-subject-error"
-                        role="alert"
-                        className="text-xs text-danger"
-                      >
-                        {fieldErrors.subject}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="contact-message"
-                      className="block font-mono text-xs font-medium text-[#CBD5E1]"
-                    >
-                      {dict.contact.form.messageLabel}
-                    </label>
-                    <textarea
-                      id="contact-message"
-                      name="message"
-                      rows={5}
-                      required
-                      disabled={status === "submitting"}
-                      aria-invalid={Boolean(fieldErrors.message)}
-                      aria-describedby={
-                        fieldErrors.message ? "contact-message-error" : undefined
-                      }
-                      placeholder={dict.contact.form.messagePlaceholder}
-                      value={values.message}
-                      onChange={(event) =>
-                        handleFieldChange("message", event.target.value)
-                      }
-                      className={cn(inputClassName("message"), "resize-y")}
-                    />
-                    {fieldErrors.message && (
-                      <p
-                        id="contact-message-error"
-                        role="alert"
-                        className="text-xs text-danger"
-                      >
-                        {fieldErrors.message}
-                      </p>
-                    )}
-                  </div>
-
-                  {status === "error" && serverMessage && (
-                    <div
-                      role="alert"
-                      className="flex items-start gap-2.5 rounded-[4px] border border-danger/40 bg-danger/10 px-3.5 py-2.5 text-xs text-danger"
-                    >
-                      <WarningCircle
-                        size={16}
-                        weight="bold"
-                        className="mt-0.5 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span>{serverMessage}</span>
-                    </div>
+                        </motion.button>
+                      </div>
+                    </motion.form>
                   )}
-
-                  <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="max-w-[46ch] text-[11px] leading-relaxed text-[#94A3B8]">
-                      {dict.contact.form.simulationNote}
-                    </p>
-
-                    <motion.button
-                      type="submit"
-                      disabled={status === "submitting"}
-                      whileHover={
-                        shouldReduceMotion || status === "submitting"
-                          ? undefined
-                          : { scale: 1.02 }
-                      }
-                      whileTap={
-                        shouldReduceMotion || status === "submitting"
-                          ? undefined
-                          : { scale: 0.98 }
-                      }
-                      className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-full bg-accent px-6 text-xs font-bold tracking-wide text-accent-fg shadow-[0_4px_18px_-4px_rgba(6,182,212,0.45)] transition-colors duration-150 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-65"
-                    >
-                      <PaperPlaneTilt
-                        size={15}
-                        weight="bold"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        {status === "submitting"
-                          ? dict.contact.form.submitPending
-                          : dict.contact.form.submitIdle}
-                      </span>
-                    </motion.button>
-                  </div>
-                </form>
-              )}
+                </AnimatePresence>
+              </div>
             </div>
           </motion.div>
 
@@ -689,7 +753,7 @@ export function ContactSection({ locale, dict }: ContactSectionProps) {
                           : dict.contact.copyEmail.idle
                       }
                       className={cn(
-                        "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border transition-colors duration-150",
+                        "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border transition-[background-color,border-color,color,transform] duration-100 active:scale-[0.96]",
                         hasCopiedEmail
                           ? "border-accent bg-accent/15 text-[#22D3EE]"
                           : "border-[#1E2530] bg-[#0E1116] text-[#94A3B8] hover:border-accent hover:text-[#22D3EE]"
@@ -715,7 +779,7 @@ export function ContactSection({ locale, dict }: ContactSectionProps) {
                         href={linkedin}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#334155] bg-[#08090B] px-4 text-xs font-medium text-[#CBD5E1] transition-colors duration-150 hover:border-accent hover:text-[#F8FAFC]"
+                        className="inline-flex min-h-[2.625rem] items-center gap-2 rounded-full border border-[#334155] bg-[#08090B] px-4 text-xs font-medium text-[#CBD5E1] transition-[border-color,color,transform] duration-100 hover:border-accent hover:text-[#F8FAFC] active:scale-[0.96]"
                       >
                         <LinkedinLogo size={16} aria-hidden="true" />
                         <span>LinkedIn</span>
@@ -728,7 +792,7 @@ export function ContactSection({ locale, dict }: ContactSectionProps) {
                         href={github}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#334155] bg-[#08090B] px-4 text-xs font-medium text-[#CBD5E1] transition-colors duration-150 hover:border-accent hover:text-[#F8FAFC]"
+                        className="inline-flex min-h-[2.625rem] items-center gap-2 rounded-full border border-[#334155] bg-[#08090B] px-4 text-xs font-medium text-[#CBD5E1] transition-[border-color,color,transform] duration-100 hover:border-accent hover:text-[#F8FAFC] active:scale-[0.96]"
                       >
                         <GithubLogo size={16} aria-hidden="true" />
                         <span>GitHub</span>
