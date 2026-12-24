@@ -30,7 +30,10 @@ export const PROFILE: ProfileConfig = {
     es: "Desarrollador Fullstack",
     en: "Fullstack Developer",
   },
-  location: null,
+  location: {
+    es: "Lima, Perú · Remoto",
+    en: "Lima, Peru · Remote",
+  },
   email: "josejavierchalco2006@gmail.com",
   heroImage: "/images/hero-portrait.jpg",
   links: {
