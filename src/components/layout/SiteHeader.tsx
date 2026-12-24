@@ -500,37 +500,55 @@ export function SiteHeader({ locale, nav, cv, profile }: SiteHeaderProps) {
                       key="header-cv-cta"
                       initial={
                         shouldReduceMotion
-                          ? { opacity: 1 }
-                          : { opacity: 0, scale: 0.92, x: 8 }
+                          ? { opacity: 0 }
+                          : { width: 0, opacity: 0 }
                       }
-                      animate={{ opacity: 1, scale: 1, x: 0 }}
+                      animate={
+                        shouldReduceMotion
+                          ? { opacity: 1 }
+                          : { width: "auto", opacity: 1 }
+                      }
                       exit={
                         shouldReduceMotion
                           ? { opacity: 0 }
-                          : { opacity: 0, scale: 0.92, x: 8 }
+                          : { width: 0, opacity: 0 }
                       }
                       transition={pillSpring}
-                      className="origin-right pl-2.5 pr-1"
+                      className="-my-2 shrink-0 overflow-hidden py-2"
                     >
-                      <motion.a
-                        href={cvAsset.href}
-                        download={cvAsset.downloadName}
-                        whileHover={
-                          shouldReduceMotion ? undefined : { scale: 1.03 }
+                      <motion.div
+                        initial={
+                          shouldReduceMotion ? false : { scale: 0.92, x: 6 }
                         }
-                        whileTap={
-                          shouldReduceMotion ? undefined : { scale: 0.97 }
+                        animate={
+                          shouldReduceMotion ? undefined : { scale: 1, x: 0 }
+                        }
+                        exit={
+                          shouldReduceMotion ? undefined : { scale: 0.92, x: 6 }
                         }
                         transition={pillSpring}
-                        className="inline-flex min-h-[2.5rem] items-center gap-2 whitespace-nowrap rounded-full bg-accent px-4.5 text-xs font-bold tracking-wide text-accent-fg shadow-[0_4px_16px_-4px_rgba(6,182,212,0.45)] transition-colors duration-150 hover:bg-accent-hover"
+                        className="w-max origin-right pl-2.5 pr-1"
                       >
-                        <DownloadSimple
-                          size={15}
-                          weight="bold"
-                          aria-hidden="true"
-                        />
-                        <span>{cv.ctaShort}</span>
-                      </motion.a>
+                        <motion.a
+                          href={cvAsset.href}
+                          download={cvAsset.downloadName}
+                          whileHover={
+                            shouldReduceMotion ? undefined : { scale: 1.03 }
+                          }
+                          whileTap={
+                            shouldReduceMotion ? undefined : { scale: 0.97 }
+                          }
+                          transition={pillSpring}
+                          className="inline-flex min-h-[2.5rem] items-center gap-2 whitespace-nowrap rounded-full bg-accent px-4.5 text-xs font-bold tracking-wide text-accent-fg shadow-[0_4px_16px_-4px_rgba(6,182,212,0.45)] transition-colors duration-150 hover:bg-accent-hover"
+                        >
+                          <DownloadSimple
+                            size={15}
+                            weight="bold"
+                            aria-hidden="true"
+                          />
+                          <span>{cv.ctaShort}</span>
+                        </motion.a>
+                      </motion.div>
                     </motion.div>
                   )}
                 </AnimatePresence>
